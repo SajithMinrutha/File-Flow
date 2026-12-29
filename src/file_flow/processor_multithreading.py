@@ -4,18 +4,19 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from .file import File
 
 
-class Processor:
-    def __init__(self, dir_list, file_list):
+class MultithreadProcessor:
+    def __init__(self, dir_list, file_list, workers=8):
         self.extensions = {".txt", ".py", ".md", ".csv", ".json", ".html", ".xml"}
         self.files = []
         self.file_list = file_list
         self.dir_list = dir_list
+        self.workers = workers
 
     def process(self):
         supported_files = [
             file for file in self.file_list if file.suffix.lower() in self.extensions
         ]
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        with ThreadPoolExecutor(max_workers=self.workers) as executor:
             futures = {}
             for file in supported_files:
                 future = executor.submit(self.process_file, file)
@@ -25,10 +26,8 @@ class Processor:
                 try:
                     result = future.result()
                     self.files.append(result)
-
                 except Exception as error:
                     print(f"Failed to process {file}: {error}")
-
         return self.files
 
     @staticmethod

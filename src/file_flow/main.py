@@ -6,7 +6,8 @@ from .scanner import Scanner
 
 def main():
     path = Path(".")
-    scanner = Scanner()
+    list_processor = ["Multithreading", "Multiprocessing", "Sequential"]
+    scanner = Scanner(list_processor[1])
     scanned_files = scanner.scan(path)
     report = Reporter.report(scanned_files)
 

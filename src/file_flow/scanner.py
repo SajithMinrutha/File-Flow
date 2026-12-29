@@ -1,12 +1,22 @@
 from pathlib import Path
 
-from .processor import Processor
+from .processor_multiprocessing import MultiprocessProcessor
+from .processor_multithreading import MultithreadProcessor
+from .processor_sequential import SequentialProcessor
 
 
 class Scanner:
-    def __init__(self):
+    def __init__(self, processor):
         self.dir_list = []
         self.file_list = []
+        self.processor = processor
+        match processor:
+            case "Multithreading":
+                self.processor = MultithreadProcessor
+            case "Multiprocessing":
+                self.processor = MultiprocessProcessor
+            case "Sequential":
+                self.processor = SequentialProcessor
 
     def scan(self, path: Path):
 
@@ -19,6 +29,6 @@ class Scanner:
 
         self.dir_list = [x for x in path.rglob("*") if x.is_dir()]
         self.file_list = [x for x in path.rglob("*") if x.is_file()]
-        processor = Processor(self.dir_list, self.file_list)
+        processor = self.processor(self.dir_list, self.file_list)
 
         return processor.process()
