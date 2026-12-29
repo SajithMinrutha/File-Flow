@@ -1,4 +1,5 @@
 class Reporter:
     @staticmethod
     def report(files):
-        pass
+        for file in files:
+            print(file.to_dict())
